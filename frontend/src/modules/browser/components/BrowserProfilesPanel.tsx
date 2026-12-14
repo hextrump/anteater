@@ -97,6 +97,12 @@ interface BrowserProfilesPanelProps {
   onDelete: (profileId: string) => void
 }
 
+const formatShortCoreLabel = (label: string): string => {
+  const m = label.match(/(\d{2,3}\.\d+)/)
+  if (m) return `Chrome ${m[1].split('.')[0]}`
+  return label.length > 16 ? `${label.slice(0, 15)}…` : label
+}
+
 const formatTime = (value?: string) => {
   if (!value) return '-'
   const date = new Date(value)
@@ -685,7 +691,7 @@ export function BrowserProfilesPanel({
           }}
         />
       ),
-      width: 40,
+      width: 36,
       render: (_, record) => (
         <input
           type="checkbox"
@@ -696,73 +702,10 @@ export function BrowserProfilesPanel({
       ),
     },
     {
-      key: 'profileName',
-      title: '实例名称',
-      width: 320,
-      render: (value, record) => (
-        <div className="flex min-w-[260px] items-center gap-2 whitespace-nowrap">
-          <Link className="block min-w-0 truncate text-[var(--color-accent)] text-sm font-medium hover:underline" to={`/browser/detail/${record.profileId}`} title={String(value || '')}>
-            {value}
-          </Link>
-          {record.tags && record.tags.length > 0 && (
-            <div className="flex shrink-0 gap-1 overflow-hidden">
-              {record.tags.slice(0, 2).map(tag => <Badge variant="default" key={tag}>{tag}</Badge>)}
-              {record.tags.length > 2 && <Badge variant="default">+{record.tags.length - 2}</Badge>}
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: 'running',
-      title: '状态',
-      width: 100,
-      render: (_, record) => {
-        const status = getProfileStatus(record)
-        const markerCode = record.running ? (record.windowMarkerCode || '').trim().toUpperCase() : ''
-        return (
-          <div className="flex items-center gap-1.5">
-            <ProfileStatusIndicator status={status} />
-            {markerCode && <ProfileWindowMarkerCode code={markerCode} />}
-          </div>
-        )
-      },
-    },
-    {
-      key: 'coreId',
-      title: '核心',
-      render: (_, record) => <span className="text-xs">{getProfileCoreLabel(record)}</span>,
-    },
-    {
-      key: 'proxyId',
-      title: '代理',
-      render: (value, record) => {
-        const proxy = proxies.find(item => item.proxyId === value)
-        const isBusy = isProfileBusy(record.profileId)
-        return <ProxyInlineActions profile={record} proxy={proxy} proxies={proxies} virtualGroups={virtualGroups} isBusy={isBusy} onOpenProxyPicker={onOpenProxyPicker} now={now} speedResultMaxAgeMs={speedResultMaxAgeMs} />
-      },
-    },
-    {
-      key: 'launchCode',
-      title: '快捷打开码',
-      render: (value, record) => <LaunchCodeCell profileId={record.profileId} code={value || ''} onRefresh={onRefreshProfiles} />,
-    },
-    {
-      key: 'keywords',
-      title: '关键字',
-      width: 200,
-      render: (value) => <KeywordInlineRow keywords={value || []} />,
-    },
-    {
-      key: 'updatedAt',
-      title: '上次更新',
-      render: formatTime,
-    },
-    {
       key: 'actions',
       title: '操作',
-      width: 316,
-      align: 'right',
+      width: 248,
+      align: 'left',
       render: (_, record) => {
         const isStarting = isProfileStarting(record.profileId)
         const isStopping = isProfileStopping(record.profileId)
@@ -788,20 +731,20 @@ export function BrowserProfilesPanel({
         }
 
         return (
-          <div className="flex justify-end gap-1.5 whitespace-nowrap">
+          <div className="flex items-center gap-1 whitespace-nowrap">
             {record.running ? (
-              <Button size="sm" variant="secondary" onClick={() => onStop(record.profileId)} title="停止" loading={isStopping}>
+              <Button size="sm" variant="secondary" onClick={() => onStop(record.profileId)} title="停止浏览器" loading={isStopping}>
                 {!isStopping && <Square className="w-3.5 h-3.5" />}
               </Button>
             ) : (
-              <Button size="sm" onClick={() => onStart(record.profileId)} title="启动" loading={isStarting}>
+              <Button size="sm" onClick={() => onStart(record.profileId)} title="启动浏览器" loading={isStarting}>
                 {!isStarting && <Play className="w-3.5 h-3.5 fill-current" />}
               </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={handleRowDocker} title="Docker (agy 同 IP 终端)" className="text-sky-600 hover:text-sky-700"><Terminal className="w-3.5 h-3.5" /></Button>
-            <Button size="sm" variant="ghost" onClick={handleRowAndroid} title="手机 (Pixel 9 Pro 同 IP)" className="text-emerald-600 hover:text-emerald-700"><Smartphone className="w-3.5 h-3.5" /></Button>
-            <Link to={`/browser/edit/${record.profileId}`}><Button size="sm" variant="ghost" title="配置" disabled={isBusy}><Settings className="w-3.5 h-3.5" /></Button></Link>
-            <Button size="sm" variant="ghost" onClick={() => onOpenCopy(record)} title="克隆" disabled={isBusy}><Copy className="w-3.5 h-3.5" /></Button>
+            <Button size="sm" variant="ghost" onClick={handleRowDocker} title="Docker (agy 同 IP 终端)" className="px-1.5 text-sky-600 hover:text-sky-700"><Terminal className="w-3.5 h-3.5" /></Button>
+            <Button size="sm" variant="ghost" onClick={handleRowAndroid} title="手机 (Pixel 9 Pro 同 IP)" className="px-1.5 text-emerald-600 hover:text-emerald-700"><Smartphone className="w-3.5 h-3.5" /></Button>
+            <Link to={`/browser/edit/${record.profileId}`}><Button size="sm" variant="ghost" title="配置" className="px-1.5" disabled={isBusy}><Settings className="w-3.5 h-3.5" /></Button></Link>
+            <Button size="sm" variant="ghost" onClick={() => onOpenCopy(record)} title="克隆" className="px-1.5" disabled={isBusy}><Copy className="w-3.5 h-3.5" /></Button>
             <ProfileMoreActions
               open={isMoreOpen}
               disabled={isBusy}
@@ -813,10 +756,75 @@ export function BrowserProfilesPanel({
               onOpenDataDir={() => onOpenDataDir(record)}
               onExport={() => onExport(record)}
             />
-            <Button size="sm" variant="ghost" onClick={() => onDelete(record.profileId)} title={record.running ? '请先停止实例再删除' : '删除'} disabled={isBusy || record.running}><Trash2 className="w-3.5 h-3.5 text-red-500" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => onDelete(record.profileId)} title={record.running ? '请先停止实例再删除' : '删除'} className="px-1.5" disabled={isBusy || record.running}><Trash2 className="w-3.5 h-3.5 text-red-500" /></Button>
           </div>
         )
       },
+    },
+    {
+      key: 'profileName',
+      title: '实例名称',
+      width: 175,
+      render: (value, record) => (
+        <div className="flex max-w-[168px] items-center gap-1.5 whitespace-nowrap">
+          <Link className="block min-w-0 truncate text-[var(--color-accent)] text-sm font-medium hover:underline" to={`/browser/detail/${record.profileId}`} title={String(value || '')}>
+            {value}
+          </Link>
+          {record.tags && record.tags.length > 0 && (
+            <Badge variant="default">{record.tags[0]}</Badge>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'running',
+      title: '状态',
+      width: 60,
+      render: (_, record) => {
+        const status = getProfileStatus(record)
+        const markerCode = record.running ? (record.windowMarkerCode || '').trim().toUpperCase() : ''
+        return (
+          <div className="flex items-center gap-1">
+            <ProfileStatusIndicator status={status} />
+            {markerCode && <ProfileWindowMarkerCode code={markerCode} />}
+          </div>
+        )
+      },
+    },
+    {
+      key: 'launchCode',
+      title: '快捷码',
+      width: 96,
+      render: (value, record) => <LaunchCodeCell profileId={record.profileId} code={value || ''} onRefresh={onRefreshProfiles} />,
+    },
+    {
+      key: 'coreId',
+      title: '内核',
+      width: 92,
+      render: (_, record) => {
+        const full = getProfileCoreLabel(record)
+        return <span className="block max-w-[86px] truncate text-xs" title={full}>{formatShortCoreLabel(full)}</span>
+      },
+    },
+    {
+      key: 'proxyId',
+      title: '代理',
+      width: 145,
+      render: (value, record) => {
+        const proxy = proxies.find(item => item.proxyId === value)
+        const isBusy = isProfileBusy(record.profileId)
+        return <ProxyInlineActions profile={record} proxy={proxy} proxies={proxies} virtualGroups={virtualGroups} isBusy={isBusy} onOpenProxyPicker={onOpenProxyPicker} maxWidthClass="max-w-[135px]" now={now} speedResultMaxAgeMs={speedResultMaxAgeMs} />
+      },
+    },
+    {
+      key: 'keywords',
+      title: '备注/关键字',
+      width: 130,
+      render: (value) => (
+        <div className="max-w-[125px] truncate">
+          <KeywordInlineRow keywords={value || []} />
+        </div>
+      ),
     },
   ]
 
