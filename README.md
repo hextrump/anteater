@@ -1,9 +1,16 @@
-﻿# Anteater
+﻿<p align="center">
+  <img src="build/appicon.png" width="180" alt="Anteater Logo" />
+</p>
 
-> **Anteater 3端整合系统**：指纹浏览器 + 同 IP Docker (`agy` / `npx`) + 同 IP Android (`Pixel 9 Pro`) 一体化多账号隔离工作台。
+<h1 align="center">Anteater</h1>
 
-- 仓库地址：<https://github.com/hextrump/anteater>
-- 当前版本：`2.0.0`
+<p align="center">
+  <b>Anteater 3端整合系统</b>：指纹浏览器 + 同 IP Docker (<code>agy</code> / <code>npx</code>) + 同 IP Android (<code>Pixel 9 Pro</code>) 一体化多账号隔离工作台
+</p>
+
+<p align="center">
+  <a href="https://github.com/hextrump/anteater">GitHub 仓库</a> · 当前版本 <code>2.0.0</code>
+</p>
 
 ---
 
