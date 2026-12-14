@@ -174,11 +174,19 @@ func (a *App) AnteaterOpenDocker(profileId string) (string, error) {
 		)
 	}
 
-	cmd := exec.Command("cmd.exe", "/c", "start", "Anteater Docker - "+containerName, "wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", bashCmd)
+	interactiveCmd := bashCmd + "; ec=$?; if [ $ec -ne 0 ]; then echo; echo \"[Anteater Docker exited with code $ec]\"; read -r -p 'Press Enter to close...'; fi"
+	title := "Anteater Docker - " + containerName
+
+	var cmd *exec.Cmd
+	if wtPath, lookErr := exec.LookPath("wt.exe"); lookErr == nil && wtPath != "" {
+		cmd = exec.Command(wtPath, "-w", "new", "--title", title, "wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", interactiveCmd)
+	} else {
+		cmd = exec.Command("conhost.exe", "wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", interactiveCmd)
+	}
 	if err := cmd.Start(); err != nil {
 		return "", fmt.Errorf("打开 Docker 终端失败: %w", err)
 	}
-	return fmt.Sprintf("已打开 Docker 容器 %s（同 IP 代理 + host 内网 + xdg-open 桥接）", containerName), nil
+	return fmt.Sprintf("已在终端窗口打开 Docker 容器 %s（同 IP 代理 + host 内网 + xdg-open 桥接）", containerName), nil
 }
 
 // AnteaterLaunchAndroid 启动与当前浏览器实例同 IP / 同时区的 Pixel 9 Pro Android 15 模拟器。
