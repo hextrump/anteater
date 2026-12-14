@@ -61,13 +61,7 @@ func (g *instanceLaunchGate) retain(profileId string) {
 }
 
 func (a *App) instanceLaunchLimit() int {
-	if a == nil || a.config == nil {
-		return 0
-	}
-	if a.config.Browser.MaxConcurrentInstances <= 0 {
-		return 0 // 0/负数 = 不限制
-	}
-	return a.config.Browser.MaxConcurrentInstances
+	return 0 // Anteater: 不限制实例运行数量
 }
 
 func (a *App) launchGate() *instanceLaunchGate {
