@@ -197,7 +197,9 @@ func (a *App) AnteaterLaunchAndroid(profileId string) (string, error) {
 	}
 
 	localAppData := os.Getenv("LOCALAPPDATA")
-	emuPath := filepath.Join(localAppData, "Android", "Sdk", "emulator", "emulator.exe")
+	sdkDir := filepath.Join(localAppData, "Android", "Sdk")
+	emuDir := filepath.Join(sdkDir, "emulator")
+	emuPath := filepath.Join(emuDir, "emulator.exe")
 	if _, err := os.Stat(emuPath); err != nil {
 		return "", fmt.Errorf("未找到 Android 模拟器: %s", emuPath)
 	}
@@ -205,19 +207,29 @@ func (a *App) AnteaterLaunchAndroid(profileId string) (string, error) {
 	httpProxy := resolveAnteaterHTTPProxy(profile.ProxyConfig)
 	tz := resolveAnteaterTimezone(profile)
 
-	args := []string{
-		"-avd", "Pixel_9_Pro",
-		"-writable-system",
-		"-no-snapshot-load",
-		"-timezone", tz,
+	psArgs := []string{
+		"'-avd'", "'Pixel_9_Pro'",
+		"'-writable-system'",
+		"'-no-snapshot-load'",
+		"'-no-metrics'",
+		"'-timezone'", fmt.Sprintf("'%s'", strings.ReplaceAll(tz, "'", "''")),
 	}
 	if httpProxy != "" {
-		args = append(args, "-http-proxy", httpProxy)
+		psArgs = append(psArgs, "'-http-proxy'", fmt.Sprintf("'%s'", strings.ReplaceAll(httpProxy, "'", "''")))
 	}
 
-	cmd := exec.Command(emuPath, args...)
-	if err := cmd.Start(); err != nil {
-		return "", fmt.Errorf("启动 Pixel 9 Pro 模拟器失败: %w", err)
+	psScript := fmt.Sprintf(
+		"$env:ANDROID_SDK_ROOT='%s'; $env:ANDROID_HOME='%s'; Start-Process -FilePath '%s' -WorkingDirectory '%s' -ArgumentList @(%s)",
+		strings.ReplaceAll(sdkDir, "'", "''"),
+		strings.ReplaceAll(sdkDir, "'", "''"),
+		strings.ReplaceAll(emuPath, "'", "''"),
+		strings.ReplaceAll(emuDir, "'", "''"),
+		strings.Join(psArgs, ","),
+	)
+
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", psScript)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return "", fmt.Errorf("启动 Pixel 9 Pro 模拟器失败: %s (%w)", strings.TrimSpace(string(out)), err)
 	}
 	return fmt.Sprintf("已启动 Pixel 9 Pro 手机模拟器（实例 %s，时区 %s）", profile.ProfileName, tz), nil
 }
