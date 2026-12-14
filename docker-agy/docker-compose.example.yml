@@ -1,0 +1,14 @@
+services:
+  agy-gm01:
+    image: agy-portland:latest
+    build: .
+    container_name: agy-gm01
+    network_mode: host
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    env_file:
+      - ./env/gm01.env
+    volumes:
+      - ./data/gm01/gemini:/root/.gemini
+      - ./data/gm01/workspace:/workspace

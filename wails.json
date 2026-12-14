@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Anteater",
+  "outputfilename": "anteater",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build:clean",
+  "author": {
+    "name": "Ant Chrome Team",
+    "email": "contact@antblack.de"
+  },
+  "info": {
+    "companyName": "Anteater",
+    "productName": "Anteater",
+    "productVersion": "2.0.0",
+    "copyright": "Copyright © 2026",
+    "comments": "Anteater 3端整合系统：指纹浏览器 + 同 IP Docker (agy) + 同 IP Pixel 9 Pro 安卓模拟器"
+  },
+  "nsisType": "multiple",
+  "obfuscated": false,
+  "wailsjsdir": "./frontend/src"
+}
